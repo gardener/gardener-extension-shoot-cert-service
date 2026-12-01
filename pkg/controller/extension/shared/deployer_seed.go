@@ -518,12 +518,14 @@ func (d *Deployer) args() []string {
 	if nameservers := d.values.precheckNameservers(); nameservers != "" {
 		args = append(args, fmt.Sprintf("--issuer.precheck-nameservers=%s", nameservers))
 	}
+	var hasOwnDNSClassForDNSChallengeOnShoot bool
 	if d.values.dnsChallengeOnShootEnabled() {
 		args = append(args,
 			"--dns=/var/run/secrets/gardener.cloud/shoot/generic-kubeconfig/kubeconfig",
 			fmt.Sprintf("--issuer.dns-namespace=%s", d.values.CertConfig.DNSChallengeOnShoot.Namespace))
 		if class := ptr.Deref(d.values.CertConfig.DNSChallengeOnShoot.DNSClass, ""); class != "" {
 			args = append(args, fmt.Sprintf("--issuer.dns-class=%s", class))
+			hasOwnDNSClassForDNSChallengeOnShoot = true
 		}
 	} else {
 		args = append(args, fmt.Sprintf("--issuer.dns-namespace=%s", d.values.Namespace))
@@ -563,7 +565,7 @@ func (d *Deployer) args() []string {
 		fmt.Sprintf("--default-ecdsa-private-key-size=%d", sizeECDSA),
 	)
 
-	if d.values.NextGenDNSShootService {
+	if d.values.NextGenDNSShootService && !hasOwnDNSClassForDNSChallengeOnShoot {
 		args = append(args, fmt.Sprintf("--issuer.dns-class=%s", nextGenerationDNSClass))
 	}
 
