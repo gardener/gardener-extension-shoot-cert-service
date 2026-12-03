@@ -10,6 +10,9 @@ on:
     types:
       - labeled
 
+permissions:
+  contents: read
+
 jobs:
   build:
     # only run in the main repo, and for pull_request_target only when the
