@@ -318,6 +318,29 @@ var _ = Describe("Validation", func() {
 				"Detail": Equal("must contain at least one DNS server address"),
 			})),
 		)),
+		Entry("Valid NamespaceRestriction", service.CertConfig{
+			NamespaceRestriction: &service.NamespaceRestriction{Enabled: true, AllowedTargetNamespaces: []string{"foo", "bar"}},
+		}, BeEmpty()),
+		Entry("AllowedTargetNamespaces set but disabled", service.CertConfig{
+			NamespaceRestriction: &service.NamespaceRestriction{AllowedTargetNamespaces: []string{"foo"}},
+		}, ConsistOf(
+			PointTo(MatchFields(IgnoreExtras, Fields{
+				"Type":  Equal(field.ErrorTypeForbidden),
+				"Field": Equal("namespaceRestriction.allowedTargetNamespaces"),
+			})),
+		)),
+		Entry("Invalid and duplicate AllowedTargetNamespaces", service.CertConfig{
+			NamespaceRestriction: &service.NamespaceRestriction{Enabled: true, AllowedTargetNamespaces: []string{"Invalid_NS", "foo", "foo"}},
+		}, ConsistOf(
+			PointTo(MatchFields(IgnoreExtras, Fields{
+				"Type":  Equal(field.ErrorTypeInvalid),
+				"Field": Equal("namespaceRestriction.allowedTargetNamespaces[0]"),
+			})),
+			PointTo(MatchFields(IgnoreExtras, Fields{
+				"Type":  Equal(field.ErrorTypeDuplicate),
+				"Field": Equal("namespaceRestriction.allowedTargetNamespaces[2]"),
+			})),
+		)),
 	)
 	DescribeTable("#ValidateCertConfigRuntimeCluster",
 		func(config service.CertConfig, match gomegatypes.GomegaMatcher) {
