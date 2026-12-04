@@ -11,6 +11,7 @@ import (
 	"github.com/gardener/gardener/extensions/pkg/controller"
 	"github.com/gardener/gardener/pkg/utils"
 	"k8s.io/apimachinery/pkg/util/sets"
+	apimachineryvalidation "k8s.io/apimachinery/pkg/util/validation"
 	"k8s.io/apimachinery/pkg/util/validation/field"
 
 	"github.com/gardener/gardener-extension-shoot-cert-service/pkg/apis/config/validation"
@@ -47,6 +48,30 @@ func ValidateCertConfig(config *service.CertConfig, cluster *controller.Cluster,
 
 	allErrs = append(allErrs, validatePrecheckNameservers(config.PrecheckNameservers, field.NewPath("precheckNameservers"))...)
 
+	allErrs = append(allErrs, validateNamespaceRestriction(config.NamespaceRestriction, field.NewPath("namespaceRestriction"))...)
+
+	return allErrs
+}
+
+func validateNamespaceRestriction(nr *service.NamespaceRestriction, fldPath *field.Path) field.ErrorList {
+	allErrs := field.ErrorList{}
+	if nr == nil {
+		return allErrs
+	}
+	if !nr.Enabled && len(nr.AllowedTargetNamespaces) > 0 {
+		allErrs = append(allErrs, field.Forbidden(fldPath.Child("allowedTargetNamespaces"), "must not be set when namespace restriction is disabled"))
+	}
+	seen := sets.NewString()
+	for i, ns := range nr.AllowedTargetNamespaces {
+		nsFldPath := fldPath.Child("allowedTargetNamespaces").Index(i)
+		for _, msg := range apimachineryvalidation.IsDNS1123Label(ns) {
+			allErrs = append(allErrs, field.Invalid(nsFldPath, ns, msg))
+		}
+		if seen.Has(ns) {
+			allErrs = append(allErrs, field.Duplicate(nsFldPath, ns))
+		}
+		seen.Insert(ns)
+	}
 	return allErrs
 }
 

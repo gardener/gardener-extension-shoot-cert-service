@@ -39,6 +39,21 @@ type CertConfig struct {
 
 	// CAInjector holds enablement for the CA injector feature.
 	CAInjector *CAInjector
+
+	// NamespaceRestriction restricts the namespace of the certificate secret and issuer on the target cluster
+	// and disables reuse of existing certificate secrets of the controller issuer across namespaces.
+	// If enabled, a certificate can no longer obtain a secret or reference an issuer in another namespace,
+	// unless that namespace is listed in AllowedTargetNamespaces.
+	NamespaceRestriction *NamespaceRestriction
+}
+
+// NamespaceRestriction restricts the namespace of the certificate secret and issuer on the target cluster
+// and disables reuse of existing certificate secrets of the controller issuer across namespaces.
+type NamespaceRestriction struct {
+	// Enabled enables the namespace restriction.
+	Enabled bool
+	// AllowedTargetNamespaces are additional namespaces allowed for storing the certificate secrets when enabled.
+	AllowedTargetNamespaces []string
 }
 
 // Alerting contains configuration for alerting of certificate expiration.

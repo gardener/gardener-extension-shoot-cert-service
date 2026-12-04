@@ -238,6 +238,18 @@ boolean
 <p>CAInjector holds enablement for the CA injector feature.</p>
 </td>
 </tr>
+<tr>
+<td>
+<code>namespaceRestriction</code></br>
+<em>
+<a href="#namespacerestriction">NamespaceRestriction</a>
+</em>
+</td>
+<td>
+<em>(Optional)</em>
+<p>NamespaceRestriction restricts the namespace of the certificate secret and issuer on the target cluster<br />and disables reuse of existing certificate secrets of the controller issuer across namespaces.<br />If enabled, a certificate can no longer obtain a secret or reference an issuer in another namespace,<br />unless that namespace is listed in AllowedTargetNamespaces.</p>
+</td>
+</tr>
 
 </tbody>
 </table>
@@ -475,6 +487,56 @@ string array
 <td>
 <em>(Optional)</em>
 <p>PrecheckNameservers overwrites the default precheck nameservers used for checking DNS propagation.<br />Format `host` or `host:port`, e.g. "8.8.8.8" same as "8.8.8.8:53" or "google-public-dns-a.google.com:53".</p>
+</td>
+</tr>
+
+</tbody>
+</table>
+
+
+<h3 id="namespacerestriction">NamespaceRestriction
+</h3>
+
+
+<p>
+(<em>Appears on:</em><a href="#certconfig">CertConfig</a>)
+</p>
+
+<p>
+NamespaceRestriction restricts the namespace of the certificate secret and issuer on the target cluster
+and disables reuse of existing certificate secrets of the controller issuer across namespaces.
+</p>
+
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+
+<tr>
+<td>
+<code>enabled</code></br>
+<em>
+boolean
+</em>
+</td>
+<td>
+<p>Enabled enables the namespace restriction.</p>
+</td>
+</tr>
+<tr>
+<td>
+<code>allowedTargetNamespaces</code></br>
+<em>
+string array
+</em>
+</td>
+<td>
+<em>(Optional)</em>
+<p>AllowedTargetNamespaces are additional namespaces allowed for storing the certificate secrets when enabled.</p>
 </td>
 </tr>
 
