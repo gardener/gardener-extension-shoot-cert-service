@@ -26,7 +26,7 @@ spec:
         {{- if .Values.metrics.enableScraping }}
         prometheus.io/name: "{{ .Release.Name }}"
         prometheus.io/scrape: "true"
-        prometheus.io/port: "{{ .Values.metrics.port }}"
+        prometheus.io/port: "{{ tpl .Values.metrics.port . }}"
         {{- end }}   
       labels:
         app.kubernetes.io/name: gardener-extension-shoot-cert-service
@@ -66,6 +66,20 @@ spec:
         - --ignore-operation-annotation={{ .Values.controllers.ignoreOperationAnnotation }}
         - --leader-election-id={{ include "leaderelectionid" . }}
         - --gardener-version={{ .Values.gardener.version }}
+        - --metrics-bind-address=:{{ tpl .Values.metrics.port . }}
+        - --health-bind-address=:{{ tpl .Values.healthPort . }}
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: {{ tpl .Values.healthPort . }}
+            scheme: HTTP
+          initialDelaySeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: {{ tpl .Values.healthPort . }}
+            scheme: HTTP
+          initialDelaySeconds: 5
         env:
         - name: LEADER_ELECTION_NAMESPACE
           valueFrom:
