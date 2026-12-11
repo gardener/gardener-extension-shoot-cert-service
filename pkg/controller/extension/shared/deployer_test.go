@@ -1333,6 +1333,31 @@ var _ = Describe("Deployer", func() {
 			})
 		})
 
+		DescribeTable("next-gen DNS class with DNSChallengeOnShoot",
+			func(dnsClass *string, inlineArgs, trailingArgs []string) {
+				values.NextGenDNSShootService = true
+				values.CertConfig.DNSChallengeOnShoot = &service.DNSChallengeOnShoot{
+					Enabled:   true,
+					DNSClass:  dnsClass,
+					Namespace: "my-ns",
+				}
+				testSeedManagedResource(standardSeedResources(), func(deployment *appsv1.Deployment) {
+					args := insertArgsAfter(
+						"--issuer.default-requests-per-day-quota=",
+						deployment.Spec.Template.Spec.Containers[0].Args,
+						append([]string{
+							"--dns=/var/run/secrets/gardener.cloud/shoot/generic-kubeconfig/kubeconfig",
+							"--issuer.dns-namespace=my-ns",
+						}, inlineArgs...)...,
+					)
+					args = removeArgs(args, "--issuer.dns-namespace=shoot--foo--bar")
+					deployment.Spec.Template.Spec.Containers[0].Args = append(args, trailingArgs...)
+				})
+			},
+			Entry("should add next-gen DNS class when DNSChallengeOnShoot has no own DNS class", nil, nil, []string{"--issuer.dns-class=gardendns-next-gen"}),
+			Entry("should not add next-gen DNS class when DNSChallengeOnShoot already sets its own DNS class", new("my-dns-class"), []string{"--issuer.dns-class=my-dns-class"}, nil),
+		)
+
 		var prepareValuesWithIssuers = func() {
 			values.CertConfig.Issuers = []service.IssuerConfig{
 				{
