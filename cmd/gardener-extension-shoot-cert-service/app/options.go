@@ -43,6 +43,8 @@ func NewOptions() *Options {
 			LeaderElection:          true,
 			LeaderElectionID:        controllercmd.LeaderElectionNameID(ExtensionName),
 			LeaderElectionNamespace: os.Getenv(shared.EnvLeaderElectionNamespace),
+			MetricsBindAddress:      ":8080",
+			HealthBindAddress:       ":8081",
 		},
 		shootControllerOptions: &controllercmd.ControllerOptions{
 			// This is a default value.
