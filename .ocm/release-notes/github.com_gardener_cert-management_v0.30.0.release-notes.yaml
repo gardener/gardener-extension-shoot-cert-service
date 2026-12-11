@@ -1,0 +1,14 @@
+ocm:
+  component_name: github.com/gardener/cert-management
+  component_version: v0.30.0
+release_notes:
+- audience: operator
+  author:
+    hostname: github.com
+    type: githubUser
+    username: MartinWeindel
+  category: bugfix
+  contents: Enforce same-namespace reference for CertificateRevocation
+  mimetype: text/markdown
+  reference: '[#903](https://github.com/gardener/cert-management/pull/903)'
+  type: standard
