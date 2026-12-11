@@ -4,7 +4,7 @@
 
 By default, `cert-management` may reuse an existing certificate secret or reference an issuer across namespaces. In a multi-tenant cluster this allows a certificate to obtain a secret or reference an issuer that belongs to another namespace.
 
-The `namespaceRestriction` option closes this by restricting the namespace of the certificate secret and issuer on the target cluster and disabling reuse of existing certificate secrets of the controller issuer across namespaces. When enabled, a certificate can no longer obtain a secret or reference an issuer in another namespace, unless that namespace is listed in `allowedTargetNamespaces`.
+The `namespaceRestriction` option closes this by restricting the namespace of the certificate secret and issuer on the target cluster and disabling reuse of existing certificate secrets of the controller issuer across namespaces. When enabled, a certificate can no longer reference an issuer in another namespace, and can only store its secret in its own namespace or in one listed in `allowedTargetNamespaces`.
 
 ## Configuration
 

@@ -42,8 +42,8 @@ type CertConfig struct {
 
 	// NamespaceRestriction restricts the namespace of the certificate secret and issuer on the target cluster
 	// and disables reuse of existing certificate secrets of the controller issuer across namespaces.
-	// If enabled, a certificate can no longer obtain a secret or reference an issuer in another namespace,
-	// unless that namespace is listed in AllowedTargetNamespaces.
+	// If enabled, a certificate can no longer reference an issuer in another namespace, and can only store
+	// its secret in its own namespace or in one listed in AllowedTargetNamespaces.
 	NamespaceRestriction *NamespaceRestriction
 }
 

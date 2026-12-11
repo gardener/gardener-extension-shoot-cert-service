@@ -247,7 +247,7 @@ boolean
 </td>
 <td>
 <em>(Optional)</em>
-<p>NamespaceRestriction restricts the namespace of the certificate secret and issuer on the target cluster<br />and disables reuse of existing certificate secrets of the controller issuer across namespaces.<br />If enabled, a certificate can no longer obtain a secret or reference an issuer in another namespace,<br />unless that namespace is listed in AllowedTargetNamespaces.</p>
+<p>NamespaceRestriction restricts the namespace of the certificate secret and issuer on the target cluster<br />and disables reuse of existing certificate secrets of the controller issuer across namespaces.<br />If enabled, a certificate can no longer reference an issuer in another namespace, and can only store<br />its secret in its own namespace or in one listed in AllowedTargetNamespaces.</p>
 </td>
 </tr>
 
