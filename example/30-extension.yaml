@@ -42,3 +42,8 @@ spec:
 
     #alerting:
     #  certExpirationAlertDays: 13
+
+    #namespaceRestriction: # optionally restrict certificate secrets and issuers to their own namespace
+    #  enabled: true
+    #  allowedTargetNamespaces: # optional additional namespaces allowed for storing the certificate secrets
+    #    - my-other-namespace

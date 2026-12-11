@@ -1290,6 +1290,37 @@ var _ = Describe("Deployer", func() {
 			testSeedManagedResource(resources, nil)
 		})
 
+		It("should deploy it with namespace restriction enabled", func() {
+			values.CertConfig.NamespaceRestriction = &service.NamespaceRestriction{Enabled: true}
+			testSeedManagedResource(standardSeedResources(), func(deployment *appsv1.Deployment) {
+				deployment.Spec.Template.Spec.Containers[0].Args = insertArgsAfter(
+					"--issuer.default-requests-per-day-quota=100",
+					deployment.Spec.Template.Spec.Containers[0].Args,
+					"--issuer.namespace-restriction",
+				)
+			})
+		})
+
+		It("should deploy it with namespace restriction enabled and allowed target namespaces", func() {
+			values.CertConfig.NamespaceRestriction = &service.NamespaceRestriction{
+				Enabled:                 true,
+				AllowedTargetNamespaces: []string{"ns1", "ns2"},
+			}
+			testSeedManagedResource(standardSeedResources(), func(deployment *appsv1.Deployment) {
+				deployment.Spec.Template.Spec.Containers[0].Args = insertArgsAfter(
+					"--issuer.default-requests-per-day-quota=100",
+					deployment.Spec.Template.Spec.Containers[0].Args,
+					"--issuer.namespace-restriction",
+					"--issuer.namespace-restriction-allowed-target-namespaces=ns1,ns2",
+				)
+			})
+		})
+
+		It("should not add the namespace restriction args when disabled", func() {
+			values.CertConfig.NamespaceRestriction = &service.NamespaceRestriction{Enabled: false}
+			testSeedManagedResource(standardSeedResources(), nil)
+		})
+
 		It("should deploy it resource with overwritten private key defaults", func() {
 			values.ExtensionConfig.PrivateKeyDefaults = &config.PrivateKeyDefaults{
 				Algorithm: new("ECDSA"),

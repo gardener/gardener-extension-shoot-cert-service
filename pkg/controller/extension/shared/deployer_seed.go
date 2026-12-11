@@ -9,6 +9,7 @@ import (
 	_ "embed"
 	"fmt"
 	"maps"
+	"strings"
 	"time"
 
 	v1beta1constants "github.com/gardener/gardener/pkg/apis/core/v1beta1/constants"
@@ -514,6 +515,12 @@ func (d *Deployer) args() []string {
 	}
 	if d.values.RestrictedIssuer() {
 		args = append(args, fmt.Sprintf("--issuer.default-issuer-domain-ranges=%s", d.values.RestrictedDomains))
+	}
+	if nr := d.values.CertConfig.NamespaceRestriction; nr != nil && nr.Enabled {
+		args = append(args, "--issuer.namespace-restriction")
+		if len(nr.AllowedTargetNamespaces) > 0 {
+			args = append(args, fmt.Sprintf("--issuer.namespace-restriction-allowed-target-namespaces=%s", strings.Join(nr.AllowedTargetNamespaces, ",")))
+		}
 	}
 	if nameservers := d.values.precheckNameservers(); nameservers != "" {
 		args = append(args, fmt.Sprintf("--issuer.precheck-nameservers=%s", nameservers))
